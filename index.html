@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feign Text Live - Complete Rules Build</title>
+  <style>
+    :root {
+      --bg: #030712;
+      --panel: #111827;
+      --panel2: #1f2937;
+      --line: #334155;
+      --text: #e5e7eb;
+      --sub: #94a3b8;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --warn: #d97706;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #020617, #111827);
+      color: var(--text);
+    }
+    .wrap { max-width: 1420px; margin: 0 auto; padding: 18px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .title { font-size: 28px; font-weight: 800; }
+    .subtitle { color: var(--sub); margin-top: 4px; }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip {
+      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background:#0b1220; color:var(--sub); font-size: 12px;
+    }
+    .layout { display:grid; grid-template-columns: 380px 1fr; gap:16px; }
+    @media (max-width: 1100px){ .layout{ grid-template-columns:1fr; } }
+    .stack { display:grid; gap:16px; }
+    .card {
+      background: rgba(17,24,39,.96);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .sec { font-size:18px; font-weight:800; margin-bottom:12px; }
+    .small { font-size:12px; color: var(--sub); line-height:1.5; }
+    .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+    .grid3 { display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; }
+    @media (max-width: 800px){ .grid2, .grid3 { grid-template-columns:1fr; } }
+    input, select, button, textarea {
+      width:100%;
+      border-radius:12px;
+      border:1px solid var(--line);
+      background: var(--panel2);
+      color: var(--text);
+      padding:12px;
+      font-size:14px;
+    }
+    button{ cursor:pointer; font-weight:800; }
+    button:hover{ opacity:.95; }
+    .green{ background:#166534; }
+    .blue{ background:#1d4ed8; }
+    .red{ background:#991b1b; }
+    .yellow{ background:#92400e; }
+    .purple{ background:#6d28d9; }
+    .box { background:#0b1220; border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .split { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+    @media (max-width: 960px){ .split{ grid-template-columns:1fr; } }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .hidden { display:none !important; }
+    .tag { display:inline-block; padding: 4px 8px; border-radius:999px; font-size:11px; margin-left:6px; border:1px solid var(--line); color:var(--sub); }
+    .player.dead { opacity:.55; border-color:#7f1d1d; }
+    .note {
+      background: rgba(59,130,246,.08);
+      border-left:4px solid var(--blue);
+      padding:12px;
+      border-radius:12px;
+      line-height:1.65;
+      white-space:pre-line;
+    }
+    .note.good { background: rgba(34,197,94,.08); border-left-color: var(--good); color:#dcfce7; }
+    .note.warn { background: rgba(245,158,11,.08); border-left-color: var(--warn); color:#fef3c7; }
+    .note.bad  { background: rgba(239,68,68,.08); border-left-color: var(--bad); color:#fee2e2; }
+    .pill-good { color:#bbf7d0; border-color:#166534; }
+    .pill-bad { color:#fecaca; border-color:#991b1b; }
+    .pill-neu { color:#ddd6fe; border-color:#6d28d9; }
+    .role-chip { display:inline-block; padding:6px 10px; border-radius:999px; border:1px solid var(--line); margin:4px 6px 0 0; font-size:12px; }
+    .role-inn { background: rgba(37,99,235,.12); color:#bfdbfe; }
+    .role-imp { background: rgba(220,38,38,.12); color:#fecaca; }
+    .role-neu { background: rgba(124,58,237,.12); color:#ddd6fe; }
+    .role-dual { background: rgba(245,158,11,.10); color:#fde68a; }
+    .list { display:grid; gap:8px; }
+    .checklist { max-height: 300px; overflow:auto; display:grid; gap:8px; padding-right:4px; }
+    .checkline { display:flex; gap:8px; align-items:center; background:#0b1220; border:1px solid var(--line); border-radius:12px; padding:10px; }
+    .checkline input[type="checkbox"]{ width:auto; }
+    .mini { font-size:11px; color:var(--sub); }
+    .chatbox { height: 220px; overflow:auto; display:grid; gap:8px; }
+    .msg { border:1px solid var(--line); background:#0b1220; border-radius:12px; padding:10px; }
+    .msg .who { font-weight:800; }
+    .msg .time { color:var(--sub); font-size:11px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div class="title">Feign Text Live</div>
+        <div class="subtitle">공개 확인 가능한 원작 규칙을 최대한 반영한 텍스트형 실시간 웹판</div>
+      </div>
+      <div class="chips">
+        <div class="chip" id="statusTag">연결 전</div>
+        <div class="chip" id="roomTag">방 코드 -</div>
+        <div class="chip" id="phaseTag">단계 -</div>
+        <div class="chip" id="dayTag">라운드 -</div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <div class="sec">1) 접속</div>
+          <input id="nicknameInput" placeholder="닉네임 입력" maxlength="12" />
+          <div style="height:8px"></div>
+          <input id="roomCodeInput" placeholder="4자리 방 코드" maxlength="4" />
+          <div style="height:8px"></div>
+          <div class="grid2">
+            <button class="green" id="createRoomBtn">방 만들기</button>
+            <button class="blue" id="joinRoomBtn">방 참가</button>
+          </div>
+          <div class="small" style="margin-top:10px;">GitHub Pages + Firestore용 단일 HTML</div>
+        </div>
+
+        <div class="card">
+          <div class="sec">2) 내 정보</div>
+          <div class="box"><strong>닉네임:</strong> <span id="meName">-</span></div>
+          <div style="height:8px"></div>
+          <div class="box"><strong>내 ID:</strong> <span id="meId" class="mono">-</span></div>
+          <div style="height:8px"></div>
+          <div class="box"><strong>방장 여부:</strong> <span id="meHost">-</span></div>
+          <div style="height:12px"></div>
+          <div class="box">
+            <div class="small">내 역할</div>
+            <div id="myRoleName" style="font-size:24px; font-weight:800; margin-top:6px;">게임 시작 전</div>
+            <div id="myFactionText" class="small" style="margin-top:6px;">진영 -</div>
+            <div id="myRoleDesc" style="margin-top:10px; line-height:1.65;">역할 설명이 여기에 표시됨</div>
+            <div id="myMadFakeRole" class="small" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card" id="hostPanel">
+          <div class="sec">3) 방장 설정 / 진행</div>
+          <div class="small" style="margin-bottom:8px;">역할 덱은 개별 추가도 가능하고, 인원수 기본덱 또는 진영 수 기반 무작위 생성도 가능하다.</div>
+          <div class="grid2" style="margin-bottom:8px;">
+            <select id="presetPlayerCountSelect"></select>
+            <button class="purple" id="applyPresetBtn">기본덱 불러오기</button>
+          </div>
+          <div class="grid3" style="margin-bottom:8px;">
+            <input id="randomCitizenCount" type="number" min="0" max="9" placeholder="시민 수" />
+            <input id="randomImposterCount" type="number" min="0" max="9" placeholder="임포 수" />
+            <input id="randomNeutralCount" type="number" min="0" max="6" placeholder="중립 수" />
+          </div>
+          <div class="grid2" style="margin-bottom:8px;">
+            <button class="purple" id="randomDeckBtn">진영 수로 무작위 덱 생성</button>
+            <div class="box"><strong>선택된 역할 수:</strong> <span id="deckCount">0</span></div>
+          </div>
+          <div class="small" style="margin-bottom:8px;">참고: 공식 가이드 기준 원작 Feign은 최대 12인이다. 13~21인 기본덱은 이 웹판용 확장 추천값이다.</div>
+          <div class="checklist" id="deckChecklist"></div>
+          <div style="height:10px"></div>
+          <div class="grid2">
+            <button class="blue" id="saveDeckBtn">덱 저장</button>
+            <button class="green" id="startGameBtn">게임 시작</button>
+            <button class="blue" id="toNightBtn">밤 시작</button>
+            <button class="yellow" id="resolveNightBtn">밤 결과 처리</button>
+            <button class="blue" id="toDayBtn">낮 시작</button>
+            <button class="red" id="resolveVoteBtn">투표 결과 처리</button>
+            <button class="red" id="resetGameBtn">게임 초기화</button>
+          </div>
+          <div class="small" style="margin-top:10px;">안정성을 위해 단계 전환은 방장이 수동으로 누르는 구조</div>
+        </div>
+
+        <div class="card">
+          <div class="sec">4) 행동</div>
+          <select id="actionModeSelect"></select>
+          <div style="height:8px"></div>
+          <select id="targetSelect"></select>
+          <div style="height:8px"></div>
+          <select id="extraSelect"></select>
+          <div style="height:8px"></div>
+          <div class="grid2">
+            <button class="blue" id="submitNightActionBtn">밤 행동 제출</button>
+            <button class="red" id="submitVoteBtn">낮 투표 제출</button>
+          </div>
+          <div id="actionHint" class="small" style="margin-top:10px;">현재 단계와 역할에 맞는 행동만 제출 가능</div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="split">
+            <div class="box">
+              <div><strong>현재 단계:</strong> <span id="phaseText">대기실</span></div>
+              <div style="margin-top:6px;"><strong>라운드:</strong> <span id="dayCount">0</span></div>
+              <div style="margin-top:6px;"><strong>생존자 수:</strong> <span id="aliveCount">0</span></div>
+              <div style="margin-top:6px;"><strong>승리 상태:</strong> <span id="winnerText">진행 중</span></div>
+              <div style="margin-top:6px;"><strong>시장:</strong> <span id="moderatorText">없음</span></div>
+            </div>
+            <div class="note warn" id="phaseNotice">방을 만들고 덱을 저장한 뒤 게임을 시작하면 됨</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="sec">이번 게임 역할 목록</div>
+            <div id="roleListPublic"></div>
+          </div>
+          <div class="card">
+            <div class="sec">플레이어</div>
+            <div id="playerList" class="list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec">원작 규칙 반영 메모</div>
+          <div class="small" style="line-height:1.7;">
+            첫 번째 낮은 <strong>시장 선거</strong>이고, 이후 낮 투표는 <strong>과반수 초과</strong>여야 처형된다. 시장은 이후 낮 투표에서 <strong>1.5표</strong>를 가진다.<br>
+            공개 로그는 누구 집에 누가 갔는지 전부 보여주지 않고, <strong>사망/추방/시장 선출</strong> 같은 공개 정보 위주로 남는다.<br>
+            개인 결과는 각자의 역할과 자기 집 기준 정보 위주로 보인다. 예: 의사 방문, 선동가 방문, 자기 집 방문자, 자신이 막혔는지, 살해 시도 여부 등.<br>
+            밤 처리 우선순위는 네가 준 정리대로 <strong>유령(방출 후) → 마법사 → 연쇄살인마 → 경찰 → 트래퍼 → 폭파범 → 임포스터 킬/청소/누명 → 도둑 → 의사 → 생존자·선동가 → 조사관·밀고자 → 감시자 → 광인(표면 역할)</strong> 흐름을 기준으로 맞췄다.
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="sec">낮 채팅</div>
+            <div id="publicChat" class="chatbox"></div>
+            <div style="height:8px"></div>
+            <div class="grid2">
+              <input id="publicChatInput" placeholder="낮에만 모두에게 보이는 채팅" />
+              <button class="blue" id="sendPublicChatBtn">전송</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="sec">임포스터 밤 채팅</div>
+            <div id="imposterChat" class="chatbox"></div>
+            <div style="height:8px"></div>
+            <div class="grid2">
+              <input id="imposterChatInput" placeholder="밤에 임포스터끼리만" />
+              <button class="red" id="sendImposterChatBtn">전송</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="sec">내 개인 메모</div>
+            <div class="small" style="margin-bottom:8px;">원작처럼 밤 결과와 개인 행동 결과는 여기만 보이게 표시</div>
+            <div id="privateNoteBox" class="note warn">아직 개인 메모 없음</div>
+          </div>
+          <div class="card">
+            <div class="sec">낮 투표 현황</div>
+            <div id="voteList" class="list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec">공개 기록</div>
+          <div class="small" style="margin-bottom:8px;">사망자, 투표 결과, 단계 전환, 역할 공개만 공개됨</div>
+          <div id="logList" class="list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4fz3e-YRW-nzrrZlkNjB4g7-bYz8dO6A",
+      authDomain: "feign-627fa.firebaseapp.com",
+      projectId: "feign-627fa",
+      storageBucket: "feign-627fa.firebasestorage.app",
+      messagingSenderId: "278858771225",
+      appId: "1:278858771225:web:127dec231b868e223e3388"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const ROOMS = "feignTextRooms";
+
+    const $ = (id) => document.getElementById(id);
+
+    const ROLE_DEFS = {
+      doctor: { name: "Doctor", display: "의사", faction: "innocent", group: "guaranteed", description: "밤에 1명을 치료한다. 그 사람이 그 밤에 죽으면 되살리고, 죽지 않았다면 실패 표시를 본다.", public: "시민", actionType: "target" },
+      mad: { name: "Mad", display: "광인", faction: "innocent", group: "guaranteed", description: "항상 시민이다. 자신은 다른 시민 역할이라고 믿고 가짜 결과를 받는다.", public: "시민", actionType: "fake" },
+
+      police_innocent: { name: "Police", display: "경찰(시민)", faction: "innocent", group: "dual", baseRole: "police", description: "밤에 1명을 막아 집에서 못 나가게 한다. 다만 연쇄살인마와 마법사는 예외 상호작용이 있다.", public: "시민", actionType: "target" },
+      police_imposter: { name: "Police", display: "경찰(임포)", faction: "imposter", group: "dual", baseRole: "police", description: "임포스터 진영 경찰. 밤에 막기와 함께 임포스터 진영으로 플레이한다.", public: "임포", actionType: "target" },
+
+      lookout_innocent: { name: "Lookout", display: "감시자(시민)", faction: "innocent", group: "dual", baseRole: "lookout", description: "밤에 지정한 집을 방문한 사람을 정확히 확인한다.", public: "시민", actionType: "target" },
+      lookout_imposter: { name: "Lookout", display: "감시자(임포)", faction: "imposter", group: "dual", baseRole: "lookout", description: "임포스터 진영 감시자. 방문자 정보를 보고 임포스터 진영으로 플레이한다.", public: "임포", actionType: "target" },
+
+      investigator_innocent: { name: "Investigator", display: "조사자(시민)", faction: "innocent", group: "dual", baseRole: "investigator", description: "밤에 1명을 조사해 아침에 가능한 역할 2개를 본다. 그중 하나는 실제 역할이다.", public: "시민", actionType: "target" },
+      investigator_imposter: { name: "Investigator", display: "조사자(임포)", faction: "imposter", group: "dual", baseRole: "investigator", description: "임포스터 진영 조사자. 2가지 후보 역할을 확인한다.", public: "임포", actionType: "target" },
+
+      trapper_innocent: { name: "Trapper", display: "덫사냥꾼(시민)", faction: "innocent", group: "dual", baseRole: "trapper", description: "밤에 한 집 앞에 덫을 설치해 그 집 방문자 1명의 행동을 막는다.", public: "시민", actionType: "target" },
+      trapper_imposter: { name: "Trapper", display: "덫사냥꾼(임포)", faction: "imposter", group: "dual", baseRole: "trapper", description: "임포스터 진영 덫사냥꾼. 방문자 1명을 무작위로 걸리게 한다.", public: "임포", actionType: "target" },
+
+      snitch_innocent: { name: "Snitch", display: "밀고자(시민)", faction: "innocent", group: "dual", baseRole: "snitch", description: "1회용. 밤에 지정한 사람의 역할을 다음 아침에 본인만 확인한다.", public: "시민", actionType: "targetOnce" },
+      snitch_imposter: { name: "Snitch", display: "밀고자(임포)", faction: "imposter", group: "dual", baseRole: "snitch", description: "임포스터 진영 밀고자. 1회용으로 역할을 확인한다.", public: "임포", actionType: "targetOnce" },
+
+      provoker_innocent: { name: "Provoker", display: "선동가(시민)", faction: "innocent", group: "dual", baseRole: "provoker", description: "2회 사용 가능. 다음 낮에 지정한 대상에게 기본 2표가 붙는다.", public: "시민", actionType: "targetOnce" },
+      provoker_imposter: { name: "Provoker", display: "선동가(임포)", faction: "imposter", group: "dual", baseRole: "provoker", description: "임포스터 진영 선동가. 2회 사용 가능하며 지정 대상에게 낮 시작 시 2표를 부여한다.", public: "임포", actionType: "targetOnce" },
+
+      tracker_innocent: { name: "Tracker", display: "추적자(시민)", faction: "innocent", group: "dual", baseRole: "tracker", description: "밤에 한 집 앞에 페인트를 뿌린다. 그 집 주인이 밤에 밖으로 나가면 어디로 갔는지 아침에 본다.", public: "시민", actionType: "target" },
+      tracker_imposter: { name: "Tracker", display: "추적자(임포)", faction: "imposter", group: "dual", baseRole: "tracker", description: "임포스터 진영 추적자. 지정 대상이 밤에 어디를 방문했는지 본다.", public: "임포", actionType: "target" },
+
+      cleaner: { name: "Cleaner", display: "청소부", faction: "imposter", group: "guaranteed", description: "항상 임포스터. 밤에 지정한 대상이 죽으면 아침에 역할이 숨겨진다.", public: "임포", actionType: "target" },
+      blame: { name: "Blame", display: "누명꾼", faction: "imposter", group: "guaranteed", description: "항상 임포스터. 지정한 대상이 밤에 죽거나 낮에 처형되면 임포스터 역할로 보이게 만든다.", public: "임포", actionType: "target" },
+
+      survivor: { name: "Survivor", display: "생존자", faction: "neutral", group: "neutral", description: "중립. 밤에 자기 보호를 3번까지 사용할 수 있다. 살아남는 것이 핵심이다.", public: "중립", actionType: "selfLimited" },
+      serial_killer: { name: "Serial Killer", display: "연쇄살인마", faction: "neutral", group: "neutral", description: "중립. 다른 모든 플레이어를 죽이고 혼자 남는 것이 목표다. 매우 빠르게 움직여 일부 방해를 무시한다.", public: "중립", actionType: "target" },
+      bomber: { name: "Bomber", display: "폭파범", faction: "neutral", group: "neutral", description: "중립. 매일 밤 1집에 폭탄을 설치하고, 원하는 밤에 지금까지 설치한 폭탄을 한꺼번에 터뜨릴 수 있다.", public: "중립", actionType: "bomber" },
+      thief: { name: "Thief", display: "도둑", faction: "neutral", group: "neutral", description: "중립. 밤에 대상을 죽이고 그 사람의 역할을 훔친다. 원작 설명상 역할 공개도 되지 않는다.", public: "중립", actionType: "target" },
+      sorcerer: { name: "Sorcerer", display: "마법사", faction: "neutral", group: "neutral", description: "중립. 밤에 대상의 역할을 맞혀야 번개 공격이 성공한다. 맞히면 의사와 생존자도 못 살린다. 틀리면 자신이 죽는다.", public: "중립", actionType: "guessRole" },
+      haunter: { name: "Haunter", display: "유령", faction: "neutral", group: "neutral", description: "중립. 밤에 촛불을 둘 집을 정한다. 낮에 자신이 투표로 쫓겨나면 그 다음 밤 가장 우선순위로 해당 대상을 해친다.", public: "중립", actionType: "target" }
+    };
+
+    const DUAL_BASES = ["police", "lookout", "investigator", "trapper", "snitch", "provoker", "tracker"];
+    const MAD_FAKE_POOL = [];
+    const ALL_ROLE_KEYS = Object.keys(ROLE_DEFS);
+    const ROLE_CHECK_ORDER = [
+      "doctor","mad",
+      "police_innocent","police_imposter",
+      "lookout_innocent","lookout_imposter",
+      "investigator_innocent","investigator_imposter",
+      "trapper_innocent","trapper_imposter",
+      "snitch_innocent","snitch_imposter",
+      "provoker_innocent","provoker_imposter",
+      "tracker_innocent","tracker_imposter",
+      "cleaner","blame",
+      "survivor","serial_killer","bomber","thief","sorcerer","haunter"
+    ];
+
+    const DEFAULT_PRESETS = {
+      4: ["doctor","investigator_innocent","cleaner","survivor"],
+      5: ["doctor","lookout_innocent","investigator_innocent","cleaner","survivor"],
+      6: ["doctor","lookout_innocent","investigator_innocent","cleaner","blame","survivor"],
+      7: ["doctor","mad","lookout_innocent","investigator_innocent","cleaner","blame","survivor"],
+      8: ["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","cleaner","blame","survivor"],
+      9: ["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","cleaner","blame","survivor","serial_killer"],
+      10:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","cleaner","blame","survivor","serial_killer"],
+      11:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","cleaner","blame","police_imposter","serial_killer","survivor"],
+      12:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","cleaner","blame","police_imposter","serial_killer","survivor"],
+      13:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","cleaner","blame","police_imposter","serial_killer","survivor","bomber"],
+      14:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","cleaner","blame","police_imposter","serial_killer","survivor","bomber"],
+      15:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","cleaner","blame","police_imposter","lookout_imposter","serial_killer","survivor","bomber"],
+      16:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","cleaner","blame","police_imposter","lookout_imposter","serial_killer","survivor","bomber","thief"],
+      17:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","tracker_innocent","cleaner","blame","police_imposter","lookout_imposter","serial_killer","survivor","bomber","thief"],
+      18:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","tracker_innocent","cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","serial_killer","survivor","bomber","thief"],
+      19:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","tracker_innocent","cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","serial_killer","survivor","bomber","thief","sorcerer"],
+      20:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","tracker_innocent","cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","trapper_imposter","serial_killer","survivor","bomber","thief","sorcerer"],
+      21:["doctor","mad","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","police_innocent","tracker_innocent","cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","trapper_imposter","serial_killer","survivor","bomber","thief","sorcerer","haunter"]
+    };
+
+    const FACTION_RANDOM_POOLS = {
+      citizen: ["doctor","mad","police_innocent","lookout_innocent","investigator_innocent","trapper_innocent","snitch_innocent","provoker_innocent","tracker_innocent"],
+      imposter: ["cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","trapper_imposter","snitch_imposter","provoker_imposter","tracker_imposter"],
+      neutral: ["survivor","serial_killer","bomber","thief","sorcerer","haunter"]
+    };
+
+    let me = {
+      roomCode: "",
+      playerId: localStorage.getItem("feignTextPlayerId") || `p_${Math.random().toString(36).slice(2,10)}`,
+      nickname: localStorage.getItem("feignTextNickname") || ""
+    };
+    localStorage.setItem("feignTextPlayerId", me.playerId);
+
+    let roomUnsub = null;
+    let roomData = null;
+
+    function nowStr(){ return new Date().toLocaleTimeString(); }
+    function deepClone(v){ return JSON.parse(JSON.stringify(v)); }
+    function rand4(){ return Math.floor(1000 + Math.random()*9000).toString(); }
+    function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+    function pickUnique(arr, count){ return shuffle(arr).slice(0, Math.max(0, Math.min(count, arr.length))); }
+    function getRecommendedDeck(playerCount){ return DEFAULT_PRESETS[playerCount] ? [...DEFAULT_PRESETS[playerCount]] : [...DEFAULT_PRESETS[12]]; }
+    function fillPresetSelect(){
+      const sel = $("presetPlayerCountSelect");
+      if(!sel) return;
+      sel.innerHTML = Object.keys(DEFAULT_PRESETS).map(n => `<option value="${n}">${n}인 기본덱</option>`).join("");
+      sel.value = "8";
+    }
+    function applyPresetDeck(){
+      const n = Number($("presetPlayerCountSelect").value || 8);
+      renderDeckChecklist(getRecommendedDeck(n));
+    }
+    function makeRandomDeckByFactionCounts(){
+      const citizen = Number($("randomCitizenCount").value || 0);
+      const imposter = Number($("randomImposterCount").value || 0);
+      const neutral = Number($("randomNeutralCount").value || 0);
+      if(citizen < 0 || imposter < 0 || neutral < 0){ alert("진영 수는 0 이상이어야 함"); return; }
+      if(citizen > FACTION_RANDOM_POOLS.citizen.length || imposter > FACTION_RANDOM_POOLS.imposter.length || neutral > FACTION_RANDOM_POOLS.neutral.length){
+        alert(`최대 선택 가능 수: 시민 ${FACTION_RANDOM_POOLS.citizen.length}, 임포 ${FACTION_RANDOM_POOLS.imposter.length}, 중립 ${FACTION_RANDOM_POOLS.neutral.length}`);
+        return;
+      }
+      let citizenPool = [...FACTION_RANDOM_POOLS.citizen];
+      const chosen = [];
+      if(citizen > 0){
+        if(citizen === 1){
+          citizenPool = citizenPool.filter(k => k !== "mad");
+        } else if(citizen >= 2 && Math.random() < 0.45){
+          chosen.push("mad");
+          citizenPool = citizenPool.filter(k => k !== "mad");
+          const nonMadCount = citizen - 1;
+          chosen.push(...pickUnique(citizenPool.filter(k => k !== "mad"), nonMadCount));
+        } else {
+          chosen.push(...pickUnique(citizenPool.filter(k => k !== "mad"), citizen));
+        }
+        if(chosen.filter(k => roleDef(k)?.faction === "innocent" && k !== "mad").length === 0 && citizen >= 1){
+          chosen.length = 0;
+          chosen.push(...pickUnique(citizenPool.filter(k => k !== "mad"), citizen));
+        }
+      }
+      chosen.push(...pickUnique(FACTION_RANDOM_POOLS.imposter, imposter));
+      chosen.push(...pickUnique(FACTION_RANDOM_POOLS.neutral, neutral));
+      if(!chosen.length){ alert("최소 1개 역할은 필요함"); return; }
+      renderDeckChecklist(shuffle(chosen));
+    }
+    function alivePlayers(players){ return Object.entries(players || {}).filter(([,p]) => p.alive); }
+    function addUnique(arr, item){ if(!arr.includes(item)) arr.push(item); }
+    function roleDef(key){ return ROLE_DEFS[key] || null; }
+    function getRoleName(key){ return roleDef(key)?.display || key; }
+    function getPublicFactionClass(f){ return f === "innocent" ? "role-inn" : f === "imposter" ? "role-imp" : "role-neu"; }
+    function normalizedBaseRole(roleKey){ return roleDef(roleKey)?.baseRole || roleKey; }
+    function isImposter(player){ return player && player.faction === "imposter"; }
+    function isNeutral(player){ return player && player.faction === "neutral"; }
+    function isAlivePlayerId(pid){ return !!(roomData?.players?.[pid]?.alive); }
+    function otherAliveTargetOptions(includeSelf=false){
+      return Object.entries(roomData?.players || {})
+        .filter(([pid,p]) => p.alive && (includeSelf || pid !== me.playerId))
+        .map(([pid,p]) => ({ value: pid, label: p.nickname }));
+    }
+    function allVisibleRoleGuessOptions(){
+      return ROLE_CHECK_ORDER.map(k => ({ value: k, label: getRoleName(k) }));
+    }
+
+    function pushLog(game, text){
+      game.logs = game.logs || [];
+      game.logs.push({ t: Date.now(), text });
+      if(game.logs.length > 120) game.logs = game.logs.slice(-120);
+    }
+
+    function pushPublicChat(game, fromPid, text){
+      game.publicChat = game.publicChat || [];
+      game.publicChat.push({ t: Date.now(), from: fromPid, text });
+      if(game.publicChat.length > 120) game.publicChat = game.publicChat.slice(-120);
+    }
+
+    function pushImposterChat(game, fromPid, text){
+      game.imposterChat = game.imposterChat || [];
+      game.imposterChat.push({ t: Date.now(), from: fromPid, text });
+      if(game.imposterChat.length > 120) game.imposterChat = game.imposterChat.slice(-120);
+    }
+
+    function pushPrivate(game, pid, text, tone="info"){
+      game.privateNotes = game.privateNotes || {};
+      game.privateNotes[pid] = game.privateNotes[pid] || [];
+      game.privateNotes[pid].push({ t: Date.now(), text, tone });
+      if(game.privateNotes[pid].length > 80) game.privateNotes[pid] = game.privateNotes[pid].slice(-80);
+    }
+
+    function markVisit(game, visitorPid, targetPid){
+      if(!visitorPid || !targetPid) return;
+      game.nightVisits = game.nightVisits || {};
+      game.nightVisits[targetPid] = game.nightVisits[targetPid] || [];
+      game.nightVisits[targetPid].push(visitorPid);
+    }
+
+    function createEmptyGame(deck=[]){
+      return {
+        started: false,
+        phase: "lobby",
+        day: 0,
+        deck,
+        rolesInGamePublic: deck,
+        winner: null,
+        votedOutLastDay: null,
+        actions: {},
+        votes: {},
+        publicChat: [],
+        imposterChat: [],
+        logs: [],
+        privateNotes: {},
+        roleRevealOverrides: {},
+        hiddenRoleReveal: {},
+        houseMarkers: {},
+        bombs: {},
+        pendingProvokes: {},
+        nightVisits: {},
+        lastNightActions: {},
+        deadOrder: [],
+        moderatorId: null,
+        moderatorVotes: {},
+        turnType: "mayor_vote"
+      };
+    }
+
+    function initialRoom(hostId, hostName, roomCode){
+      return {
+        roomCode,
+        hostId,
+        createdAt: Date.now(),
+        players: {
+          [hostId]: createPlayer(hostName, true)
+        },
+        game: createEmptyGame(DEFAULT_PRESETS[8])
+      };
+    }
+
+    function createPlayer(name, isHost=false){
+      return {
+        nickname: name,
+        alive: true,
+        isHost,
+        role: null,
+        faction: null,
+        rolePublic: null,
+        madFakeRole: null,
+        notesSeen: 0,
+        actionUses: {},
+        flags: {
+          protectedTimes: 0,
+          snitchUsed: false,
+          provokeUsed: false,
+          hauntReady: false,
+          hauntTarget: null,
+          bomberPlanted: 0,
+          bomberDetonated: 0,
+          lastDoctorTarget: null,
+          lastPoliceTarget: null
+        }
+      };
+    }
+
+    function renderDeckChecklist(selected = []){
+      const box = $("deckChecklist");
+      box.innerHTML = "";
+      ROLE_CHECK_ORDER.forEach(key => {
+        const def = ROLE_DEFS[key];
+        const div = document.createElement("label");
+        div.className = "checkline";
+        div.innerHTML = `
+          <input type="checkbox" value="${key}" ${selected.includes(key) ? "checked" : ""} />
+          <div>
+            <div><strong>${def.display}</strong> <span class="mini">${def.public}</span></div>
+            <div class="mini">${def.description}</div>
+          </div>
+        `;
+        box.appendChild(div);
+      });
+      updateDeckCountUI();
+    }
+
+    function getCheckedDeck(){
+      return [...document.querySelectorAll("#deckChecklist input[type='checkbox']:checked")].map(el => el.value);
+    }
+
+    function updateDeckCountUI(){ $("deckCount").textContent = getCheckedDeck().length; }
+
+    async function createRoom(){
+      const nickname = $("nicknameInput").value.trim();
+      if(!nickname){ alert("닉네임을 입력해줘"); return; }
+      me.nickname = nickname;
+      localStorage.setItem("feignTextNickname", nickname);
+
+      let roomCode = rand4();
+      const ref = doc(db, ROOMS, roomCode);
+      const snap = await getDoc(ref);
+      if(snap.exists()){ roomCode = rand4(); }
+      const room = initialRoom(me.playerId, nickname, roomCode);
+      await setDoc(doc(db, ROOMS, roomCode), room);
+      $("roomCodeInput").value = roomCode;
+      await joinRoomByCode(roomCode);
+    }
+
+    async function joinRoomByCode(code){
+      const roomCode = code || $("roomCodeInput").value.trim();
+      const nickname = $("nicknameInput").value.trim();
+      if(!roomCode || roomCode.length !== 4){ alert("4자리 방 코드를 입력해줘"); return; }
+      if(!nickname){ alert("닉네임을 입력해줘"); return; }
+      me.roomCode = roomCode;
+      me.nickname = nickname;
+      localStorage.setItem("feignTextNickname", nickname);
+
+      const ref = doc(db, ROOMS, roomCode);
+      const snap = await getDoc(ref);
+      if(!snap.exists()){ alert("방이 없음"); return; }
+      const room = snap.data();
+      room.players = room.players || {};
+      if(!room.players[me.playerId]){
+        room.players[me.playerId] = createPlayer(nickname, false);
+      } else {
+        room.players[me.playerId].nickname = nickname;
+      }
+      await updateDoc(ref, { players: room.players });
+      subscribeRoom(roomCode);
+    }
+
+    function subscribeRoom(roomCode){
+      if(roomUnsub) roomUnsub();
+      roomUnsub = onSnapshot(doc(db, ROOMS, roomCode), (snap) => {
+        if(!snap.exists()) return;
+        roomData = snap.data();
+        me.roomCode = roomCode;
+        renderAll();
+      });
+    }
+
+    async function saveRoom(room){
+      await updateDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    function assignRoles(players, deck){
+      const aliveIds = Object.keys(players);
+      const order = shuffle(aliveIds);
+      let useDeck = [...deck];
+      if(useDeck.length < order.length){
+        const fillerPool = ["lookout_innocent","investigator_innocent","trapper_innocent","police_innocent","survivor","cleaner","blame","serial_killer"];
+        while(useDeck.length < order.length) useDeck.push(pickOne(fillerPool));
+      }
+      useDeck = shuffle(useDeck).slice(0, order.length);
+      const assigned = {};
+      order.forEach((pid, idx) => {
+        const roleKey = useDeck[idx];
+        const def = roleDef(roleKey);
+        const p = players[pid];
+        p.alive = true;
+        p.role = roleKey;
+        p.faction = def.faction;
+        p.rolePublic = roleKey;
+        p.madFakeRole = null;
+        p.notesSeen = 0;
+        p.actionUses = { snitch: 0, provoke: 0, protect: 0, bombPlant: 0, bombDetonate: 0 };
+        p.flags = {
+          protectedTimes: 0,
+          snitchUsed: false,
+          provokeUsed: false,
+          hauntReady: false,
+          hauntTarget: null,
+          bomberPlanted: 0,
+          bomberDetonated: 0,
+          lastDoctorTarget: null,
+          lastPoliceTarget: null
+        };
+        assigned[pid] = roleKey;
+      });
+      const actualCitizenRoles = useDeck.filter(roleKey => roleDef(roleKey)?.faction === "innocent" && roleKey !== "mad");
+      const madFakeCandidates = actualCitizenRoles.length ? actualCitizenRoles : ["doctor"];
+      Object.values(players).forEach(p => {
+        if(p.role === "mad") p.madFakeRole = pickOne(madFakeCandidates);
+      });
+      return assigned;
+    }
+
+    function startGameRoom(room){
+      const game = createEmptyGame(room.game.deck || DEFAULT_PRESETS[8]);
+      assignRoles(room.players, game.deck);
+      game.started = true;
+      game.phase = "day1_mayor";
+      game.day = 1;
+      game.turnType = "mayor_vote";
+      game.moderatorId = null;
+      game.moderatorVotes = {};
+      pushLog(game, `게임이 시작되었다. 첫 번째 낮은 추방 투표 대신 시장 투표를 진행한다.`);
+      Object.entries(room.players).forEach(([pid, p]) => {
+        if(p.role === "mad"){
+          const fakeDef = roleDef(p.madFakeRole);
+          pushPrivate(game, pid, `당신의 역할은 ${fakeDef?.display || getRoleName(p.madFakeRole)}이다.`, "info");
+        } else {
+          const def = roleDef(p.role);
+          pushPrivate(game, pid, `당신의 역할은 ${def.display}이다.`, "info");
+        }
+      });
+      room.game = game;
+    }
+
+    function shouldRevealTrueRoleToSelf(p, game){
+      if(!p?.role) return false;
+      return !p.alive || !!game?.winner;
+    }
+
+    function getDisplayRoleKeyForSelf(p, game){
+      if(!p?.role) return null;
+      if(p.role === "mad" && !shouldRevealTrueRoleToSelf(p, game)) return p.madFakeRole;
+      return p.role;
+    }
+
+    function getDisplayFactionText(p, game){
+      const displayRoleKey = getDisplayRoleKeyForSelf(p, game);
+      if(!displayRoleKey) return "진영 -";
+      const def = roleDef(displayRoleKey);
+      if(def?.faction === "innocent") return "진영: 시민";
+      if(def?.faction === "imposter") return "진영: 임포스터";
+      return "진영: 중립";
+    }
+
+    function getRoleDescriptionForPlayer(p, game){
+      if(!p?.role) return "게임 시작 후 표시됨";
+      if(p.role === "mad" && !shouldRevealTrueRoleToSelf(p, game)){
+        return roleDef(p.madFakeRole)?.description || "게임 시작 후 표시됨";
+      }
+      if(p.role === "mad" && shouldRevealTrueRoleToSelf(p, game)){
+        return `${ROLE_DEFS.mad.description} 이 판에서 당신이 믿었던 역할은 ${getRoleName(p.madFakeRole)}였다.`;
+      }
+      return roleDef(p.role)?.description || "-";
+    }
+
+    function renderAll(){
+      if(!roomData) return;
+      const game = roomData.game || createEmptyGame();
+      const mePlayer = roomData.players?.[me.playerId];
+
+      $("statusTag").textContent = "실시간 연결됨";
+      $("roomTag").textContent = `방 코드 ${me.roomCode || "-"}`;
+      $("phaseTag").textContent = `단계 ${phaseLabel(game.phase)}`;
+      $("dayTag").textContent = `라운드 ${game.day || 0}`;
+
+      $("nicknameInput").value = me.nickname || "";
+      $("roomCodeInput").value = me.roomCode || "";
+      $("meName").textContent = me.nickname || "-";
+      $("meId").textContent = me.playerId;
+      $("meHost").textContent = roomData.hostId === me.playerId ? "예" : "아니오";
+      const displayRoleKey = getDisplayRoleKeyForSelf(mePlayer, game);
+      $("myRoleName").textContent = displayRoleKey ? getRoleName(displayRoleKey) : "게임 시작 전";
+      $("myFactionText").textContent = mePlayer ? getDisplayFactionText(mePlayer, game) : "진영 -";
+      $("myRoleDesc").textContent = mePlayer ? getRoleDescriptionForPlayer(mePlayer, game) : "역할 설명이 여기에 표시됨";
+      $("myMadFakeRole").textContent = mePlayer?.role === "mad"
+        ? (shouldRevealTrueRoleToSelf(mePlayer, game)
+            ? `실제 역할: 광인 / 이 판에서 믿었던 역할: ${getRoleName(mePlayer.madFakeRole)}`
+            : "")
+        : "";
+
+      $("phaseText").textContent = phaseLabel(game.phase);
+      $("dayCount").textContent = game.day || 0;
+      $("aliveCount").textContent = alivePlayers(roomData.players).length;
+      $("winnerText").textContent = game.winner ? winnerLabel(game.winner) : "진행 중";
+      $("moderatorText").textContent = game.moderatorId && roomData.players?.[game.moderatorId] ? roomData.players[game.moderatorId].nickname : "없음";
+      $("phaseNotice").textContent = phaseNoticeText(game.phase, mePlayer);
+
+      $("hostPanel").classList.toggle("hidden", roomData.hostId !== me.playerId);
+      renderPlayers();
+      renderRolesPublic();
+      renderLogs();
+      renderVotes();
+      renderPrivateNotes();
+      renderChats();
+      renderActionUI();
+      renderDeckChecklist(roomData.game?.deck || []);
+    }
+
+    function renderPlayers(){
+      const box = $("playerList");
+      box.innerHTML = "";
+      Object.entries(roomData.players || {}).forEach(([pid,p]) => {
+        const div = document.createElement("div");
+        div.className = `box player ${p.alive ? "" : "dead"}`;
+        let reveal = "생존";
+        if(!p.alive){
+          const publicRole = roomData.game?.roleRevealOverrides?.[pid] || roomData.game?.hiddenRoleReveal?.[pid] || getRoleName(p.role);
+          reveal = `사망 / 공개역할: ${publicRole}`;
+        }
+        div.innerHTML = `
+          <strong>${p.nickname}</strong>
+          ${pid === roomData.hostId ? '<span class="tag">방장</span>' : ''}
+          ${pid === me.playerId ? '<span class="tag">나</span>' : ''}
+          ${pid === roomData.game?.moderatorId ? '<span class="tag">시장</span>' : ''}
+          <div class="small" style="margin-top:6px;">${reveal}</div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function renderRolesPublic(){
+      const box = $("roleListPublic");
+      box.innerHTML = "";
+      (roomData.game?.rolesInGamePublic || []).forEach(roleKey => {
+        const def = roleDef(roleKey);
+        if(!def) return;
+        const span = document.createElement("span");
+        span.className = `role-chip ${getPublicFactionClass(def.faction)}`;
+        span.textContent = def.display;
+        box.appendChild(span);
+      });
+      if(!box.innerHTML) box.innerHTML = '<div class="small">아직 역할 목록 없음</div>';
+    }
+
+    function renderLogs(){
+      const box = $("logList");
+      box.innerHTML = "";
+      const logs = roomData.game?.logs || [];
+      if(!logs.length){ box.innerHTML = '<div class="box small">공개 기록 없음</div>'; return; }
+      logs.slice().reverse().forEach(log => {
+        const div = document.createElement("div");
+        div.className = "box";
+        div.textContent = log.text;
+        box.appendChild(div);
+      });
+    }
+
+    function renderVotes(){
+      const box = $("voteList");
+      box.innerHTML = "";
+      const votes = roomData.game?.votes || {};
+      const provoke = roomData.game?.pendingProvokes || {};
+      const entries = Object.entries(roomData.players || {}).filter(([,p]) => p.alive);
+      if(!entries.length){ box.innerHTML = '<div class="box small">플레이어 없음</div>'; return; }
+      entries.forEach(([pid,p]) => {
+        const voterNames = Object.entries(votes).filter(([,v]) => v === pid).map(([voterPid]) => roomData.players[voterPid]?.nickname || voterPid);
+        const base = provoke[pid] || 0;
+        const div = document.createElement("div");
+        div.className = "box";
+        div.innerHTML = `
+          <strong>${p.nickname}</strong>
+          <div class="small" style="margin-top:6px;">기본 선동표: ${base} / 실제 투표: ${voterNames.length}${roomData.game?.moderatorId === pid ? ' / 시장 본인' : ''}</div>
+          <div class="small" style="margin-top:4px;">${voterNames.length ? voterNames.join(', ') : '아직 없음'}</div>
+        `;
+        box.appendChild(div);
+      });
+    }
+
+    function renderPrivateNotes(){
+      const box = $("privateNoteBox");
+      const notes = roomData.game?.privateNotes?.[me.playerId] || [];
+      if(!notes.length){
+        box.className = 'note warn';
+        box.textContent = '아직 개인 메모 없음';
+        return;
+      }
+      const last = notes.slice(-10).map(n => `- ${n.text}`).join("\n");
+      const tone = notes[notes.length-1].tone;
+      box.className = tone === "good" ? 'note good' : tone === "bad" ? 'note bad' : tone === "warn" ? 'note warn' : 'note';
+      box.textContent = last;
+    }
+
+    function renderChats(){
+      const publicBox = $("publicChat");
+      const impBox = $("imposterChat");
+      publicBox.innerHTML = "";
+      impBox.innerHTML = "";
+      const publicChat = roomData.game?.publicChat || [];
+      publicChat.forEach(msg => publicBox.appendChild(chatNode(msg)));
+      if(!publicChat.length) publicBox.innerHTML = '<div class="box small">아직 채팅 없음</div>';
+
+      const mePlayer = roomData.players?.[me.playerId];
+      const showImposter = isImposter(mePlayer);
+      $("imposterChatInput").disabled = !showImposter || roomData.game?.phase !== "night" || !mePlayer?.alive;
+      $("sendImposterChatBtn").disabled = !showImposter || roomData.game?.phase !== "night" || !mePlayer?.alive;
+      const impChat = roomData.game?.imposterChat || [];
+      if(showImposter){
+        impChat.forEach(msg => impBox.appendChild(chatNode(msg)));
+        if(!impChat.length) impBox.innerHTML = '<div class="box small">임포스터 밤 채팅 없음</div>';
+      } else {
+        impBox.innerHTML = '<div class="box small">임포스터만 볼 수 있음</div>';
+      }
+      $("publicChatInput").disabled = roomData.game?.phase !== "day" || !mePlayer?.alive;
+      $("sendPublicChatBtn").disabled = roomData.game?.phase !== "day" || !mePlayer?.alive;
+    }
+
+    function chatNode(msg){
+      const div = document.createElement("div");
+      div.className = "msg";
+      const p = roomData.players?.[msg.from];
+      div.innerHTML = `<div class="who">${p?.nickname || '알 수 없음'} <span class="time">${new Date(msg.t).toLocaleTimeString()}</span></div><div style="margin-top:6px; white-space:pre-line;">${escapeHtml(msg.text)}</div>`;
+      return div;
+    }
+
+    function renderActionUI(){
+      const mePlayer = roomData.players?.[me.playerId];
+      const game = roomData.game || {};
+      const targetSel = $("targetSelect");
+      const extraSel = $("extraSelect");
+      const modeSel = $("actionModeSelect");
+      targetSel.innerHTML = "";
+      extraSel.innerHTML = "";
+      modeSel.innerHTML = "";
+
+      if(!mePlayer?.role){
+        fillSelect(modeSel, [{value:"none", label:"행동 없음"}]);
+        fillSelect(targetSel, [{value:"none", label:"게임 시작 전"}]);
+        fillSelect(extraSel, [{value:"none", label:"추가 옵션 없음"}]);
+        return;
+      }
+
+      const roleKey = mePlayer.role === "mad" ? mePlayer.madFakeRole : mePlayer.role;
+      const base = normalizedBaseRole(roleKey);
+      const options = actionOptionsFor(base, mePlayer, game.phase);
+      fillSelect(modeSel, options.modes);
+      fillSelect(targetSel, options.targets);
+      fillSelect(extraSel, options.extra);
+      extraSel.classList.toggle("hidden", !options.showExtra);
+      $("actionHint").textContent = options.hint;
+      $("submitNightActionBtn").disabled = game.phase !== "night" || !mePlayer.alive || options.disableNight;
+      $("submitVoteBtn").disabled = !["day","day1_mayor"].includes(game.phase) || !mePlayer.alive;
+    }
+
+    function fillSelect(el, items){
+      el.innerHTML = "";
+      items.forEach(item => {
+        const op = document.createElement("option");
+        op.value = item.value;
+        op.textContent = item.label;
+        el.appendChild(op);
+      });
+    }
+
+    function actionOptionsFor(baseRole, mePlayer, phase){
+      const aliveOthers = otherAliveTargetOptions(false);
+      const aliveWithSelf = otherAliveTargetOptions(true);
+      const myActionUses = mePlayer.actionUses || {};
+      if(phase === "day1_mayor"){
+        return {
+          modes:[{value:"mayor_vote", label:"시장 투표"}],
+          targets: aliveOthers.length ? aliveOthers : [{value:"none", label:"대상 없음"}],
+          extra:[{value:"none", label:"추가 옵션 없음"}],
+          showExtra:false,
+          disableNight:true,
+          hint:"첫째 낮에는 시장을 뽑는다"
+        };
+      }
+      if(phase !== "night"){
+        return {
+          modes:[{value:"vote", label:"낮에는 투표만 가능"}],
+          targets: aliveOthers.length ? aliveOthers : [{value:"none", label:"대상 없음"}],
+          extra:[{value:"none", label:"추가 옵션 없음"}],
+          showExtra:false,
+          disableNight:true,
+          hint:"낮에는 투표 버튼 사용"
+        };
+      }
+      switch(baseRole){
+        case "doctor": {
+          const banned = mePlayer.flags?.lastDoctorTarget;
+          const filtered = aliveOthers.filter(o => o.value !== banned);
+          return { modes:[{value:"heal",label:"치료"}], targets: filtered.length ? filtered : aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"의사: 밤에 1명 치료 / 같은 집 연속 방문 불가 반영" };
+        }
+        case "police": {
+          const banned = mePlayer.flags?.lastPoliceTarget;
+          const filtered = aliveOthers.filter(o => o.value !== banned);
+          return { modes:[{value:"block",label:"막기"}], targets: filtered.length ? filtered : aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"경찰: 대상의 외출 막기 / 같은 집 연속 방문 불가 반영" };
+        }
+        case "lookout":
+          return { modes:[{value:"watch",label:"감시"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"감시자: 지정 집 방문자 확인" };
+        case "investigator":
+          return { modes:[{value:"investigate",label:"조사"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"조사자: 가능한 역할 2개 확인" };
+        case "trapper":
+          return { modes:[{value:"trap",label:"덫 설치"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"덫사냥꾼: 방문자 1명의 행동 차단" };
+        case "snitch":
+          return { modes:[{value:"snitch",label:`밀고${mePlayer.flags?.snitchUsed ? ' (사용 완료)' : ''}`}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, disableNight: !!mePlayer.flags?.snitchUsed, hint:"밀고자: 1회용 역할 확인" };
+        case "provoker":
+          return { modes:[{value:"provoke",label:`선동${mePlayer.flags?.provokeUsed ? ' (사용 완료)' : ''}`}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, disableNight: (myActionUses.provoke||0) >= 2, hint:`선동가: 다음 낮 시작 시 2표 추가 (${2-(myActionUses.provoke||0)}회 남음)` };
+        case "tracker":
+          return { modes:[{value:"track",label:"추적"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"추적자: 지정 집 주인이 밤에 나가면 목적지를 확인" };
+        case "cleaner":
+          return { modes:[{value:"kill_clean",label:"살해 + 청소"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"청소부: 죽으면 역할 숨김" };
+        case "blame":
+          return { modes:[{value:"kill_blame",label:"살해 + 누명"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"누명꾼: 죽거나 처형되면 임포스터 역할로 공개" };
+        case "survivor":
+          return { modes:[{value:"shield",label:`자기 보호 (${3-(myActionUses.protect||0)}회 남음)`}], targets:[{value:me.playerId,label:roomData.players[me.playerId]?.nickname || '나'}], extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, disableNight:(myActionUses.protect||0) >= 3, hint:"생존자: 자기 보호 3회 한정" };
+        case "serial_killer":
+          return { modes:[{value:"sk_kill",label:"살해"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"연쇄살인마: 단독 승리 목표" };
+        case "bomber":
+          return { modes:[{value:"plant",label:"폭탄 설치"},{value:"detonate",label:"폭탄 전부 폭파"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"폭파범: 설치 또는 전부 폭파 중 하나 선택" };
+        case "thief":
+          return { modes:[{value:"steal",label:"살해 후 역할 훔치기"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"도둑: 대상 죽이고 역할 탈취" };
+        case "sorcerer":
+          return { modes:[{value:"lightning",label:"역할 추측 번개"}], targets: aliveOthers, extra: allVisibleRoleGuessOptions(), showExtra:true, hint:"마법사: 대상 역할을 정확히 맞혀야 성공" };
+        case "haunter":
+          return { modes:[{value:"candle",label:"촛불 표시"}], targets: aliveOthers, extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, hint:"유령: 낮에 자신이 추방되면 다음 밤 이 대상을 해친다" };
+        default:
+          return { modes:[{value:"none",label:"행동 없음"}], targets:[{value:"none",label:"대상 없음"}], extra:[{value:"none",label:"추가 옵션 없음"}], showExtra:false, disableNight:true, hint:"이 역할은 현재 미설정" };
+      }
+    }
+
+    function phaseLabel(p){
+      if(p === "lobby") return "대기실";
+      if(p === "day1_mayor") return "첫째 낮 · 시장 선거";
+      if(p === "day") return "낮";
+      if(p === "night") return "밤";
+      return "종료";
+    }
+
+    function winnerLabel(w){
+      if(w === "innocent") return "시민 승리";
+      if(w === "imposter") return "임포스터 승리";
+      if(w === "serial_killer") return "연쇄살인마 승리";
+      if(w === "bomber") return "폭파범 승리";
+      if(w === "thief") return "도둑 승리";
+      if(w === "sorcerer") return "마법사 승리";
+      if(w === "haunter") return "유령 승리";
+      if(w === "survivor") return "생존자 개인 승리";
+      return w;
+    }
+
+    function phaseNoticeText(phase, mePlayer){
+      if(phase === "lobby") return "방장 덱 저장 후 게임 시작";
+      if(phase === "day1_mayor") return mePlayer?.alive ? "첫 번째 낮: 추방 대신 시장 선거" : "사망 상태. 관전만 가능";
+      if(phase === "day") return mePlayer?.alive ? "낮 토론 및 투표 시간" : "사망 상태. 관전만 가능";
+      if(phase === "night") return mePlayer?.alive ? "밤 행동 제출 시간" : "사망 상태. 밤 행동 불가";
+      return "게임 종료";
+    }
+
+    async function hostSaveDeck(){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const deck = getCheckedDeck();
+      const game = deepClone(roomData.game || createEmptyGame());
+      game.deck = deck;
+      game.rolesInGamePublic = deck;
+      await saveRoom({ game });
+    }
+
+    async function hostStartGame(){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const room = deepClone(roomData);
+      const deck = room.game?.deck || [];
+      if(deck.length === 0){ alert("덱을 먼저 저장해줘"); return; }
+      if(deck.length > Object.keys(room.players || {}).length){
+        if(!confirm("선택된 역할 수가 플레이어 수보다 많아. 랜덤으로 일부만 사용해도 진행할까?")) return;
+      }
+      startGameRoom(room);
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    async function hostSetPhase(phase){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const game = deepClone(roomData.game || {});
+      game.phase = phase;
+      if(phase === "night"){
+        game.actions = {};
+        game.votes = {};
+        game.nightVisits = {};
+        pushLog(game, `라운드 ${game.day} 밤이 시작되었다.`);
+      }
+      if(phase === "day"){
+        game.votes = {};
+        game.turnType = "vote";
+        pushLog(game, `라운드 ${game.day} 낮이 시작되었다.`);
+      }
+      if(phase === "day1_mayor"){
+        game.votes = {};
+        game.turnType = "mayor_vote";
+        pushLog(game, `첫째 낮 시장 선거가 시작되었다.`);
+      }
+      await saveRoom({ game });
+    }
+
+    async function submitNightAction(){
+      const mePlayer = roomData.players?.[me.playerId];
+      if(!mePlayer?.alive){ alert("사망자는 행동 불가"); return; }
+      if(roomData.game?.phase !== "night"){ alert("지금은 밤이 아님"); return; }
+      const mode = $("actionModeSelect").value;
+      const target = $("targetSelect").value;
+      const extra = $("extraSelect").value;
+      const game = deepClone(roomData.game || {});
+      game.actions = game.actions || {};
+      game.actions[me.playerId] = { mode, target, extra, at: Date.now() };
+      pushPrivate(game, me.playerId, `밤 행동 제출 완료: ${mode}${target && target !== 'none' ? ` / 대상 ${roomData.players[target]?.nickname || target}` : ''}`, "info");
+      await saveRoom({ game });
+    }
+
+    async function submitVote(){
+      const mePlayer = roomData.players?.[me.playerId];
+      if(!mePlayer?.alive){ alert("사망자는 투표 불가"); return; }
+      if(!["day","day1_mayor"].includes(roomData.game?.phase)){ alert("지금은 투표 단계가 아님"); return; }
+      const target = $("targetSelect").value;
+      if(!target || target === "none"){ alert("투표 대상 선택"); return; }
+      const game = deepClone(roomData.game || {});
+      game.votes = game.votes || {};
+      game.votes[me.playerId] = target;
+      pushPrivate(game, me.playerId, `${roomData.game?.phase === "day1_mayor" ? "시장 투표" : "추방 투표"} 제출: ${roomData.players[target]?.nickname || target}`, "info");
+      await saveRoom({ game });
+    }
+
+    function getAction(game, pid){ return game.actions?.[pid] || null; }
+
+    function roleKeyForResult(player){ return player.role === "mad" ? player.madFakeRole : player.role; }
+
+    function fakeMadLookoutResult(players, targetPid){
+      const count = Math.floor(Math.random()*6);
+      const ids = shuffle(Object.keys(players).filter(pid => pid !== targetPid)).slice(0, count);
+      return ids;
+    }
+
+    function randomTwoRoles(){
+      return shuffle(ALL_ROLE_KEYS).slice(0,2);
+    }
+
+    function publicRevealRole(room, pid, reason = "death"){
+      const p = room.players[pid];
+      const game = room.game;
+      if(game.roleRevealOverrides?.[pid]) return game.roleRevealOverrides[pid];
+      if(game.hiddenRoleReveal?.[pid]) return game.hiddenRoleReveal[pid];
+      return getRoleName(p.role);
+    }
+
+    function setDeath(room, pid, opts = {}){
+      const p = room.players[pid];
+      const game = room.game;
+      if(!p || !p.alive) return;
+      p.alive = false;
+      game.deadOrder = game.deadOrder || [];
+      game.deadOrder.push(pid);
+      const revealText = opts.hidden ? "???" : (opts.revealOverride || getRoleName(p.role));
+      if(opts.hidden) {
+        game.hiddenRoleReveal = game.hiddenRoleReveal || {};
+        game.hiddenRoleReveal[pid] = "???";
+      }
+      if(opts.revealOverride){
+        game.roleRevealOverrides = game.roleRevealOverrides || {};
+        game.roleRevealOverrides[pid] = opts.revealOverride;
+      }
+      pushLog(game, `${p.nickname}이(가) 죽었다. 공개 역할: ${revealText}`);
+    }
+
+    function imposterRoleFakeForBlame(){
+      return pickOne(["cleaner","blame","police_imposter","lookout_imposter","investigator_imposter","trapper_imposter","snitch_imposter","provoker_imposter","tracker_imposter"]);
+    }
+
+    function isProtectedBySurvivor(game, pid){
+      return game.houseMarkers?.survivorShield?.includes(pid);
+    }
+
+    function checkWinners(room){
+      const players = room.players;
+      const alive = Object.entries(players).filter(([,p]) => p.alive);
+      const aliveImp = alive.filter(([,p]) => p.faction === "imposter");
+      const aliveInn = alive.filter(([,p]) => p.faction === "innocent");
+      const aliveNeu = alive.filter(([,p]) => p.faction === "neutral");
+      const aliveByRole = (role) => alive.filter(([,p]) => p.role === role);
+      const killerNeutrals = ["serial_killer","bomber","sorcerer","thief"];
+      const aliveKillers = alive.filter(([,p]) => p.faction === "imposter" || killerNeutrals.includes(p.role));
+      if(aliveInn.length === 1 && aliveKillers.length === 1 && alive.length === 2) return aliveKillers[0][1].faction === "imposter" ? "imposter" : aliveKillers[0][1].role;
+      if(aliveByRole("serial_killer").length === 1 && alive.length === 1) return "serial_killer";
+      if(aliveByRole("bomber").length === 1 && alive.length === 1) return "bomber";
+      if(aliveByRole("sorcerer").length === 1 && alive.length === 1) return "sorcerer";
+      if(aliveByRole("thief").length === 1 && alive.length === 1) return "thief";
+      if(aliveImp.length > 0 && aliveImp.length >= aliveInn.length + aliveNeu.length) return "imposter";
+      if(aliveImp.length === 0 && aliveByRole("serial_killer").length === 0 && aliveByRole("bomber").length === 0 && aliveByRole("sorcerer").length === 0 && aliveByRole("thief").length === 0 && aliveByRole("haunter").length === 0) return "innocent";
+      return null;
+    }
+
+    async function resolveNight(){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const room = deepClone(roomData);
+      const game = room.game;
+      if(game.phase !== "night"){ alert("지금은 밤이 아님"); return; }
+      const players = room.players;
+      game.houseMarkers = { survivorShield: [] };
+      game.nightVisits = {};
+      const blocked = new Set();
+      const trapped = new Set();
+      const killIntents = [];
+      const unstoppableKills = [];
+      const doctorTargets = new Set();
+      const cleanerMarks = new Set();
+      const blameMarks = new Set();
+      const lookoutReports = [];
+      const trackerReports = [];
+      const investigateReports = [];
+      const snitchReports = [];
+      const morningProvokes = {};
+      const bombTargetsToDetonate = [];
+      const haunterStrikeTargets = [];
+
+      // Pre-step: restore pending states
+      if(game.votedOutLastDay && players[game.votedOutLastDay]?.role === "haunter"){
+        const hp = players[game.votedOutLastDay];
+        if(hp.flags?.hauntTarget) haunterStrikeTargets.push(hp.flags.hauntTarget);
+      }
+
+      // Survivor self shield
+      Object.entries(players).forEach(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act) return;
+        const base = normalizedBaseRole(roleKeyForResult(p));
+        if(base === "survivor" && act.mode === "shield" && (p.actionUses?.protect || 0) < 3){
+          addUnique(game.houseMarkers.survivorShield, pid);
+          p.actionUses.protect = (p.actionUses.protect || 0) + 1;
+          pushPrivate(game, pid, `이번 밤 자신을 보호했다. (${3 - p.actionUses.protect}회 남음)`, "good");
+        }
+      });
+
+      // Sorcerer first and from home. Wrong guess => self death, correct => unstoppable
+      Object.entries(players).forEach(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act) return;
+        const base = normalizedBaseRole(roleKeyForResult(p));
+        if(base !== "sorcerer" || act.mode !== "lightning") return;
+        const target = players[act.target];
+        if(!target?.alive) return;
+        const guessed = act.extra;
+        const actual = target.role;
+        if(guessed === actual){
+          unstoppableKills.push({ killer: pid, target: act.target, reason: "sorcerer" });
+          pushPrivate(game, pid, `${target.nickname}의 역할을 맞혀 번개 공격에 성공했다.`, "good");
+        } else {
+          unstoppableKills.push({ killer: pid, target: pid, reason: "sorcerer_fail" });
+          pushPrivate(game, pid, `역할 추측에 실패해 번개가 자신에게 떨어졌다.`, "bad");
+        }
+      });
+
+      // Police blocking (except SK and sorcerer immune by published interactions)
+      const policeActs = Object.entries(players).flatMap(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act) return [];
+        const base = normalizedBaseRole(roleKeyForResult(p));
+        return base === "police" && act.mode === "block" ? [{ pid, target: act.target }] : [];
+      });
+      policeActs.forEach(({pid, target}) => {
+        const targetPlayer = players[target];
+        if(!targetPlayer?.alive) return;
+        const targetBase = normalizedBaseRole(roleKeyForResult(targetPlayer));
+        if(targetBase === "serial_killer" || targetBase === "sorcerer") {
+          pushPrivate(game, pid, `${targetPlayer.nickname}을(를) 막으려 했지만 제대로 막히지 않았다.`, "warn");
+          return;
+        }
+        // mutual police block random winner
+        const reverse = policeActs.find(a => a.pid === target && a.target === pid);
+        if(reverse){
+          const chosen = Math.random() < 0.5 ? pid : target;
+          if(chosen === pid) blocked.add(target); else blocked.add(pid);
+        } else {
+          blocked.add(target);
+        }
+      });
+
+      // Traps set on houses
+      const trapsByHouse = {};
+      Object.entries(players).forEach(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act || blocked.has(pid)) return;
+        const base = normalizedBaseRole(roleKeyForResult(p));
+        if(base === "trapper" && act.mode === "trap" && players[act.target]?.alive){
+          trapsByHouse[act.target] = trapsByHouse[act.target] || [];
+          trapsByHouse[act.target].push(pid);
+        }
+      });
+
+      // Determine intended visits/actions except sorcerer and survivor
+      const outgoing = [];
+      Object.entries(players).forEach(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act) return;
+        const realRole = roleKeyForResult(p);
+        const base = normalizedBaseRole(realRole);
+        if(base === "sorcerer" || base === "survivor") return;
+        if(blocked.has(pid)){
+          pushPrivate(game, pid, `이번 밤 행동이 경찰에게 막혔다.`, "bad");
+          return;
+        }
+        if(act.target && act.target !== "none" && players[act.target]?.alive){
+          outgoing.push({ pid, target: act.target, base, roleKey: realRole, act });
+        }
+      });
+
+      // Apply traps to visitors (SK immune)
+      const visitorsByHouse = {};
+      outgoing.forEach(v => {
+        const actor = players[v.pid];
+        if(!actor?.alive) return;
+        const actorBase = v.base;
+        if(actorBase !== "serial_killer"){
+          visitorsByHouse[v.target] = visitorsByHouse[v.target] || [];
+          visitorsByHouse[v.target].push(v.pid);
+        }
+      });
+      Object.entries(trapsByHouse).forEach(([housePid, trapperIds]) => {
+        const visitors = [...(visitorsByHouse[housePid] || [])].filter(pid => normalizedBaseRole(roleKeyForResult(players[pid])) !== "serial_killer");
+        if(!visitors.length) return;
+        // one visitor gets trapped per trapper; keep simple and random as wiki says random person
+        trapperIds.forEach(trapperPid => {
+          const candidates = visitors.filter(pid => !trapped.has(pid));
+          if(!candidates.length) return;
+          const victim = pickOne(candidates);
+          trapped.add(victim);
+          pushPrivate(game, trapperPid, `${players[victim].nickname}이(가) ${players[housePid].nickname}의 집 덫에 걸렸다.`, "good");
+          pushPrivate(game, victim, `${players[housePid].nickname}의 집 앞 덫에 걸려 행동하지 못했다.`, "bad");
+        });
+      });
+
+      // Process outgoing actions and visits
+      outgoing.forEach(v => {
+        const actor = players[v.pid];
+        const target = players[v.target];
+        if(!actor?.alive || !target?.alive) return;
+        if(trapped.has(v.pid) && v.base !== "tracker" && v.base !== "lookout" && v.base !== "investigator" && v.base !== "snitch") return;
+
+        // serial killer is undetectable by others according to wiki text; don't mark visit for SK.
+        if(v.base !== "serial_killer" && v.base !== "sorcerer") markVisit(game, v.pid, v.target);
+
+        switch(v.base){
+          case "doctor":
+            doctorTargets.add(v.target);
+            break;
+          case "lookout":
+            lookoutReports.push(v);
+            break;
+          case "investigator":
+            investigateReports.push(v);
+            break;
+          case "tracker":
+            trackerReports.push(v);
+            break;
+          case "snitch":
+            if(actor.flags.snitchUsed) break;
+            snitchReports.push(v);
+            actor.flags.snitchUsed = true;
+            actor.actionUses.snitch = 1;
+            break;
+          case "provoker":
+            actor.actionUses.provoke = actor.actionUses.provoke || 0;
+            if(actor.actionUses.provoke >= 2) break;
+            morningProvokes[v.target] = (morningProvokes[v.target] || 0) + 2;
+            actor.actionUses.provoke += 1;
+            actor.flags.provokeUsed = actor.actionUses.provoke >= 2;
+            pushPrivate(game, v.target, `누군가 집 앞에서 확성기로 당신을 선동했다.`, "warn");
+            break;
+          case "cleaner":
+            killIntents.push({ killer: v.pid, target: v.target, reason: "cleaner" });
+            cleanerMarks.add(v.target);
+            break;
+          case "blame":
+            killIntents.push({ killer: v.pid, target: v.target, reason: "blame" });
+            blameMarks.add(v.target);
+            break;
+          case "police":
+            break;
+          case "trapper":
+            break;
+          case "serial_killer":
+            killIntents.push({ killer: v.pid, target: v.target, reason: "serial_killer" });
+            break;
+          case "bomber":
+            if(v.act.mode === "plant"){
+              game.bombs[v.target] = game.bombs[v.target] || [];
+              game.bombs[v.target].push(v.pid);
+              actor.flags.bomberPlanted = (actor.flags.bomberPlanted || 0) + 1;
+              pushPrivate(game, v.pid, `${target.nickname}의 집에 폭탄을 설치했다.`, "info");
+            } else if(v.act.mode === "detonate") {
+              Object.keys(game.bombs || {}).forEach(pid => {
+                if((game.bombs[pid] || []).includes(v.pid)) bombTargetsToDetonate.push({ target: pid, owner: v.pid });
+              });
+            }
+            break;
+          case "thief":
+            killIntents.push({ killer: v.pid, target: v.target, reason: "thief" });
+            break;
+          case "haunter":
+            actor.flags.hauntTarget = v.target;
+            pushPrivate(game, v.pid, `${target.nickname}의 집에 촛불을 표시했다.`, "info");
+            break;
+          default:
+            break;
+        }
+      });
+
+      // Bomb detonation kills
+      bombTargetsToDetonate.forEach(({target, owner}) => {
+        if(players[target]?.alive){
+          killIntents.push({ killer: owner, target, reason: "bomber" });
+          pushPrivate(game, owner, `${players[target].nickname}에게 설치된 폭탄을 폭파시켰다.`, "good");
+        }
+      });
+
+      // Haunter strike highest priority and unstoppable
+      haunterStrikeTargets.forEach(target => {
+        if(players[target]?.alive){
+          unstoppableKills.push({ killer: game.votedOutLastDay, target, reason: "haunter" });
+        }
+      });
+
+      // Evaluate kills with protection rules
+      const diedTonight = new Map();
+      function attemptKill(entry, unstoppable=false){
+        const target = players[entry.target];
+        const killer = players[entry.killer];
+        if(!target?.alive) return;
+        const targetName = target.nickname;
+        const targetBase = normalizedBaseRole(roleKeyForResult(target));
+        if(!unstoppable){
+          const doctorSaved = doctorTargets.has(entry.target);
+          const survivorShield = isProtectedBySurvivor(game, entry.target);
+          if(doctorSaved){
+            pushPrivate(game, entry.target, `누군가 당신을 죽이려 했지만 의사가 살렸다.`, "good");
+            pushPrivate(game, entry.killer, `${targetName}을(를) 죽이려 했지만 의사에게 막혔다.`, "bad");
+            doctorTargets.forEach(pid => {
+              // success message only to doctors who targeted this exact person
+            });
+            return;
+          }
+          if(survivorShield){
+            pushPrivate(game, entry.target, `누군가 당신을 죽이려 했지만 생존자 보호막으로 버텼다.`, "good");
+            pushPrivate(game, entry.killer, `${targetName}을(를) 죽이려 했지만 보호막 때문에 실패했다.`, "bad");
+            return;
+          }
+        }
+        diedTonight.set(entry.target, entry);
+      }
+
+      unstoppableKills.forEach(k => attemptKill(k, true));
+      killIntents.forEach(k => {
+        if(!diedTonight.has(k.target)) attemptKill(k, false);
+      });
+
+      // Doctor result messages
+      Object.entries(players).forEach(([pid,p]) => {
+        const act = getAction(game, pid);
+        if(!p.alive || !act) return;
+        const realRole = roleKeyForResult(p);
+        const base = normalizedBaseRole(realRole);
+        if(base === "doctor" && act.mode === "heal" && !blocked.has(pid) && !trapped.has(pid) && players[act.target]){
+          p.flags = p.flags || {};
+          p.flags.lastDoctorTarget = act.target;
+          pushPrivate(game, act.target, `누군가 당신의 집에 들어왔다가 나갔다.`, "info");
+          if(diedTonight.has(act.target)){
+            // doctor cancels normal deaths only, not unstoppable
+            const death = diedTonight.get(act.target);
+            if(death.reason !== "sorcerer" && death.reason !== "haunter"){
+              diedTonight.delete(act.target);
+              pushPrivate(game, pid, `${players[act.target].nickname}을(를) 살려냈다.`, "good");
+            } else {
+              pushPrivate(game, pid, `${players[act.target].nickname}을(를) 치료했지만 막을 수 없는 공격이었다.`, "bad");
+            }
+          } else {
+            pushPrivate(game, pid, `${players[act.target].nickname}은(는) 죽지 않아 치료에 실패했다.`, "warn");
+          }
+        }
+      });
+
+      // Mad fake results
+      Object.entries(players).forEach(([pid,p]) => {
+        if(!p.alive || p.role !== "mad") return;
+        const fake = normalizedBaseRole(p.madFakeRole);
+        const act = getAction(game, pid);
+        if(!act) return;
+        if(fake === "doctor"){
+          pushPrivate(game, pid, Math.random() < 0.5 ? `${players[act.target]?.nickname || '대상'}을(를) 살려낸 것 같다.` : `${players[act.target]?.nickname || '대상'}은(는) 죽지 않아 치료에 실패한 것 같다.`, "warn");
+        } else if(fake === "lookout"){
+          const fakeVisitors = fakeMadLookoutResult(players, act.target);
+          pushPrivate(game, pid, fakeVisitors.length ? `${players[act.target]?.nickname}의 집 방문자: ${fakeVisitors.map(v => players[v]?.nickname).join(', ')}` : `${players[act.target]?.nickname}의 집 방문자는 없는 것처럼 보였다.`, "warn");
+        } else if(fake === "investigator"){
+          const rr = randomTwoRoles();
+          pushPrivate(game, pid, `${players[act.target]?.nickname}의 가능 역할은 ${getRoleName(rr[0])}, ${getRoleName(rr[1])}처럼 보였다.`, "warn");
+        } else if(fake === "trapper"){
+          pushPrivate(game, pid, Math.random()<0.5 ? `누군가 덫에 걸린 것처럼 보였다.` : `아무도 덫에 걸리지 않은 것처럼 보였다.`, "warn");
+        } else if(fake === "tracker"){
+          pushPrivate(game, pid, Math.random()<0.5 ? `${players[act.target]?.nickname}이(가) 어딘가 다녀온 흔적이 보였다.` : `${players[act.target]?.nickname}이(가) 집에 있었던 것처럼 보였다.`, "warn");
+        } else if(fake === "snitch"){
+          pushPrivate(game, pid, `${players[act.target]?.nickname}의 역할이 ${getRoleName(pickOne(ALL_ROLE_KEYS))}처럼 보였다.`, "warn");
+        } else if(fake === "provoker"){
+          pushPrivate(game, pid, `${players[act.target]?.nickname}에게 선동이 먹힌 것 같다.`, "warn");
+        } else if(fake === "police"){
+          pushPrivate(game, pid, `${players[act.target]?.nickname}의 외출을 막은 것처럼 느껴졌다.`, "warn");
+        }
+      });
+
+      // Apply deaths
+      for(const [targetPid, entry] of diedTonight.entries()){
+        if(!players[targetPid]?.alive) continue;
+        const override = blameMarks.has(targetPid) ? getRoleName(imposterRoleFakeForBlame()) : null;
+        const hidden = cleanerMarks.has(targetPid) || entry.reason === "thief";
+        setDeath(room, targetPid, { hidden, revealOverride: override });
+        pushPrivate(game, targetPid, `당신은 이번 밤 죽었다.`, "bad");
+        if(players[entry.killer]) pushPrivate(game, entry.killer, `${players[targetPid].nickname}을(를) 죽이는 데 성공했다.`, "good");
+
+        if(entry.reason === "thief" && players[entry.killer]?.alive){
+          const killer = players[entry.killer];
+          const stolenRole = players[targetPid].role;
+          killer.role = stolenRole;
+          killer.faction = roleDef(stolenRole).faction;
+          killer.rolePublic = stolenRole;
+          killer.madFakeRole = stolenRole === "mad" ? pickOne(MAD_FAKE_POOL) : null;
+          pushPrivate(game, entry.killer, `${players[targetPid].nickname}의 역할 ${getRoleName(stolenRole)}을(를) 훔쳤다.`, "good");
+        }
+      }
+
+      // Refund snitch/provoke if target died
+      snitchReports.forEach(v => {
+        const actor = players[v.pid];
+        if(!actor) return;
+        if(!players[v.target]?.alive){
+          actor.flags.snitchUsed = false;
+          actor.actionUses.snitch = 0;
+          pushPrivate(game, v.pid, `${room.players[v.target].nickname}이(가) 죽어서 밀고 사용이 환불되었다.`, "warn");
+        } else {
+          const target = players[v.target];
+          const seenRole = target.role === "mad" ? target.madFakeRole : target.role;
+          const seen = actor.role === "mad" ? pickOne(ALL_ROLE_KEYS) : seenRole;
+          pushPrivate(game, v.pid, `${target.nickname}의 역할은 ${getRoleName(seen)}로 보였다.`, "good");
+        }
+      });
+      Object.entries(morningProvokes).forEach(([pid, val]) => {
+        if(players[pid]?.alive) {
+          game.pendingProvokes[pid] = (game.pendingProvokes[pid] || 0) + val;
+        } else {
+          Object.entries(players).forEach(([actorPid,p]) => {
+            const act = getAction(game, actorPid);
+            if(act?.target === pid && normalizedBaseRole(roleKeyForResult(p)) === "provoker"){
+              p.flags.provokeUsed = false;
+              p.actionUses.provoke = 0;
+              pushPrivate(game, actorPid, `${room.players[pid].nickname}이(가) 죽어서 선동이 환불되었다.`, "warn");
+            }
+          });
+        }
+      });
+
+      // Lookout, investigator, tracker reports after actions
+      lookoutReports.forEach(v => {
+        if(!players[v.pid]?.alive) return;
+        const actor = players[v.pid];
+        if(actor.role === "mad") return;
+        const list = (game.nightVisits[v.target] || []).filter(pid => players[pid]?.alive || true);
+        const names = list.map(pid => players[pid]?.nickname);
+        pushPrivate(game, v.pid, names.length ? `${players[v.target].nickname}의 집 방문자: ${names.join(', ')}` : `${players[v.target].nickname}의 집 방문자는 없었다.`, "good");
+      });
+      investigateReports.forEach(v => {
+        if(!players[v.pid]?.alive) return;
+        const actor = players[v.pid];
+        const target = players[v.target];
+        if(!target) return;
+        if(actor.role === "mad") return;
+        if(game.hiddenRoleReveal?.[v.target] === "???"){
+          pushPrivate(game, v.pid, `${target.nickname}의 조사 결과는 ??, ?? 로 보였다.`, "warn");
+          return;
+        }
+        let two;
+        if(target.role === "mad"){
+          two = shuffle([target.madFakeRole, pickOne(ALL_ROLE_KEYS.filter(r => r !== target.madFakeRole))]);
+        } else {
+          two = shuffle([target.role, pickOne(ALL_ROLE_KEYS.filter(r => r !== target.role))]);
+        }
+        pushPrivate(game, v.pid, `${target.nickname}의 가능 역할: ${getRoleName(two[0])}, ${getRoleName(two[1])}`, "good");
+      });
+      trackerReports.forEach(v => {
+        if(!players[v.pid]?.alive) return;
+        const targetAct = getAction(game, v.target);
+        const targetBase = normalizedBaseRole(roleKeyForResult(players[v.target]));
+        if(targetBase === "serial_killer"){
+          pushPrivate(game, v.pid, `${players[v.target].nickname}의 흔적을 제대로 찾지 못했다.`, "warn");
+          return;
+        }
+        if(targetAct && targetAct.target && targetAct.target !== "none" && !blocked.has(v.target) && !trapped.has(v.target)){
+          pushPrivate(game, v.pid, `${players[v.target].nickname}이(가) ${players[targetAct.target]?.nickname || '어딘가'}의 집으로 간 흔적을 보았다.`, "good");
+        } else {
+          pushPrivate(game, v.pid, `${players[v.target].nickname}이(가) 집에 머문 것처럼 보였다.`, "warn");
+        }
+      });
+
+      // Target private notes about own house visitors and attacks
+      Object.entries(players).forEach(([pid,p]) => {
+        const visitors = (game.nightVisits[pid] || []).map(v => players[v]?.nickname).filter(Boolean);
+        if(visitors.length) pushPrivate(game, pid, `이번 밤 내 집에 온 사람: ${visitors.join(', ')}`, "info");
+      });
+
+      game.pendingProvokes = game.pendingProvokes || {};
+      Object.entries(morningProvokes).forEach(([pid,val]) => {
+        if(players[pid]?.alive) game.pendingProvokes[pid] = (game.pendingProvokes[pid] || 0) + val;
+      });
+
+      game.phase = "day";
+      game.day = (game.day || 1) + 1;
+      game.lastNightActions = deepClone(game.actions || {});
+      game.actions = {};
+      game.votes = {};
+      game.votedOutLastDay = null;
+      pushLog(game, `밤 결과 처리가 끝났다. 라운드 ${game.day} 낮 시작.`);
+      const win = checkWinners(room);
+      if(win){
+        game.winner = win;
+        game.phase = "ended";
+        pushLog(game, `게임 종료. ${winnerLabel(win)}.`);
+      }
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    
+    async function resolveVote(){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const room = deepClone(roomData);
+      const game = room.game;
+      if(!["day","day1_mayor"].includes(game.phase)){ alert("지금은 투표 단계가 아님"); return; }
+
+      const aliveEntries = Object.entries(room.players).filter(([,p]) => p.alive);
+      const aliveCount = aliveEntries.length;
+      const votes = game.votes || {};
+
+      // First day moderator vote: highest unique count wins. Tie => no moderator.
+      if(game.phase === "day1_mayor"){
+        const tally = {};
+        Object.entries(votes).forEach(([voterPid, targetPid]) => {
+          if(room.players[voterPid]?.alive && room.players[targetPid]?.alive){
+            tally[targetPid] = (tally[targetPid] || 0) + 1;
+          }
+        });
+        const sorted = Object.entries(tally).sort((a,b) => b[1]-a[1]);
+        if(sorted.length){
+          const [targetPid, count] = sorted[0];
+          const tie = sorted.filter(([,n]) => n === count).length > 1;
+          if(!tie){
+            game.moderatorId = targetPid;
+            pushLog(game, `${room.players[targetPid].nickname}이(가) 시장으로 선출되었다. 이후 낮 투표에서 1.5표를 가진다.`);
+          } else {
+            game.moderatorId = null;
+            pushLog(game, `시장 투표가 동률이라 시장이 정해지지 않았다.`);
+          }
+        } else {
+          game.moderatorId = null;
+          pushLog(game, `시장 투표가 충분히 제출되지 않아 시장이 정해지지 않았다.`);
+        }
+        game.phase = "night";
+        game.turnType = "night";
+        game.actions = {};
+        game.votes = {};
+        game.nightVisits = {};
+        pushLog(game, `라운드 ${game.day} 밤 시작.`);
+        await setDoc(doc(db, ROOMS, me.roomCode), room);
+        return;
+      }
+
+      const tally = {};
+      Object.entries(game.pendingProvokes || {}).forEach(([pid, n]) => tally[pid] = (tally[pid] || 0) + n);
+      Object.entries(votes).forEach(([voterPid, targetPid]) => {
+        if(room.players[voterPid]?.alive && room.players[targetPid]?.alive){
+          let weight = 1;
+          if(game.moderatorId && voterPid === game.moderatorId) weight = 1.5;
+          tally[targetPid] = (tally[targetPid] || 0) + weight;
+        }
+      });
+      const sorted = Object.entries(tally).sort((a,b) => b[1]-a[1]);
+      game.pendingProvokes = {};
+
+      if(!sorted.length){
+        pushLog(game, "이번 낮에는 아무도 처형되지 않았다.");
+      } else {
+        const [targetPid, votesTop] = sorted[0];
+        const tie = sorted.filter(([,n]) => n === votesTop).length > 1;
+        const majorityNeeded = aliveCount / 2;
+        if(tie){
+          pushLog(game, "최다 득표 동률로 아무도 처형되지 않았다.");
+        } else if(votesTop <= majorityNeeded){
+          pushLog(game, `과반수를 넘기지 못해 아무도 처형되지 않았다. (최다 득표 ${votesTop}표 / 생존 ${aliveCount}명)`);
+        } else {
+          const target = room.players[targetPid];
+          if(target?.alive){
+            let override = null;
+            if(Object.entries(room.players).some(([pid,p]) => p.alive && normalizedBaseRole(roleKeyForResult(p)) === "blame" && game.lastNightActions?.[pid]?.target === targetPid)) {
+              override = getRoleName(imposterRoleFakeForBlame());
+            }
+            setDeath(room, targetPid, { revealOverride: override });
+            pushLog(game, `${target.nickname}이(가) 낮 투표로 추방되었다.`);
+            game.votedOutLastDay = targetPid;
+            if(target.role === "haunter"){
+              target.flags = target.flags || {};
+              target.flags.hauntReady = true;
+              pushLog(game, `유령이 추방되었다. 다음 밤 가장 높은 우선순위로 촛불 대상이 공격된다.`);
+            }
+          }
+        }
+      }
+
+      const win = checkWinners(room);
+      if(win){
+        game.winner = win;
+        game.phase = "ended";
+        pushLog(game, `게임 종료. ${winnerLabel(win)}.`);
+      } else {
+        game.phase = "night";
+        game.turnType = "night";
+        game.actions = {};
+        game.nightVisits = {};
+        pushLog(game, `라운드 ${game.day} 밤 시작.`);
+      }
+      game.votes = {};
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    async function resetGame(){
+      if(roomData.hostId !== me.playerId){ alert("방장만 가능"); return; }
+      const room = deepClone(roomData);
+      Object.values(room.players).forEach(p => {
+        p.alive = true;
+        p.role = null;
+        p.faction = null;
+        p.rolePublic = null;
+        p.madFakeRole = null;
+        p.actionUses = {};
+        p.flags = { protectedTimes:0, snitchUsed:false, provokeUsed:false, hauntReady:false, hauntTarget:null, bomberPlanted:0, bomberDetonated:0 };
+      });
+      room.game = createEmptyGame(room.game?.deck || DEFAULT_PRESETS[8]);
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    async function sendPublicChat(){
+      const text = $("publicChatInput").value.trim();
+      if(!text) return;
+      const room = deepClone(roomData);
+      if(room.game.phase !== "day") return;
+      pushPublicChat(room.game, me.playerId, text);
+      $("publicChatInput").value = "";
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    async function sendImposterChat(){
+      const text = $("imposterChatInput").value.trim();
+      if(!text) return;
+      const mePlayer = roomData.players?.[me.playerId];
+      if(!isImposter(mePlayer) || roomData.game.phase !== "night") return;
+      const room = deepClone(roomData);
+      pushImposterChat(room.game, me.playerId, text);
+      $("imposterChatInput").value = "";
+      await setDoc(doc(db, ROOMS, me.roomCode), room);
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#39;');
+    }
+
+    $("createRoomBtn").onclick = createRoom;
+    $("joinRoomBtn").onclick = () => joinRoomByCode();
+    $("saveDeckBtn").onclick = hostSaveDeck;
+    $("startGameBtn").onclick = hostStartGame;
+    $("toNightBtn").onclick = () => hostSetPhase("night");
+    $("toDayBtn").onclick = () => hostSetPhase("day");
+    $("resolveNightBtn").onclick = resolveNight;
+    $("resolveVoteBtn").onclick = resolveVote;
+    $("resetGameBtn").onclick = resetGame;
+    $("submitNightActionBtn").onclick = submitNightAction;
+    $("submitVoteBtn").onclick = submitVote;
+    $("sendPublicChatBtn").onclick = sendPublicChat;
+    $("sendImposterChatBtn").onclick = sendImposterChat;
+    $("deckChecklist").addEventListener("change", updateDeckCountUI);
+    $("applyPresetBtn").onclick = applyPresetDeck;
+    $("randomDeckBtn").onclick = makeRandomDeckByFactionCounts;
+    $("actionModeSelect").addEventListener("change", renderActionUI);
+
+    $("nicknameInput").value = me.nickname || "";
+    fillPresetSelect();
+    renderDeckChecklist(DEFAULT_PRESETS[8]);
+    $("randomCitizenCount").value = 5;
+    $("randomImposterCount").value = 2;
+    $("randomNeutralCount").value = 1;
+    $("statusTag").textContent = "Firebase 연결 준비 완료";
+  </script>
+</body>
+</html>
